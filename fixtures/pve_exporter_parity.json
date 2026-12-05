@@ -1,0 +1,104 @@
+{
+  "name": "pve-exporter-http-parity",
+  "description": "Shared mock-upstream HTTP and Prometheus exposition parity fixture for comparing Python and Go exporter behavior without network access.",
+  "mock_endpoints": {
+    "/api2/json/access/ticket": {
+      "status": 200,
+      "body": {
+        "data": {
+          "ticket": "PVE:mock-ticket",
+          "CSRFPreventionToken": "mock-csrf",
+          "username": "prometheus@pve"
+        }
+      }
+    },
+    "/api2/json/cluster/status": {
+      "status": 200,
+      "body": {
+        "data": [
+          {
+            "type": "cluster",
+            "name": "mock-cluster",
+            "quorate": 1,
+            "nodes": 2,
+            "version": 8
+          },
+          {
+            "type": "node",
+            "name": "pve-node-01",
+            "nodeid": 1,
+            "online": 1,
+            "local": 1
+          }
+        ]
+      }
+    },
+    "/api2/json/version": {
+      "status": 200,
+      "body": {
+        "data": {
+          "version": "8.2",
+          "release": "8.2.4",
+          "repoid": "mock1234"
+        }
+      }
+    },
+    "/api2/json/nodes": {
+      "status": 200,
+      "body": {
+        "data": [
+          {
+            "node": "pve-node-01",
+            "status": "online",
+            "cpu": 0.125,
+            "maxcpu": 8,
+            "mem": 4294967296,
+            "maxmem": 17179869184,
+            "uptime": 86400
+          }
+        ]
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "index-page",
+      "description": "Index page returns HTTP 200 HTML guidance linking to /pve",
+      "request": {
+        "method": "GET",
+        "path": "/",
+        "query": {}
+      },
+      "expected_status": 200,
+      "expected_substrings": ["Proxmox VE Exporter", "/pve"]
+    },
+    {
+      "id": "exporter-self-metrics",
+      "description": "Self-instrumentation /metrics endpoint returns Prometheus text exposition",
+      "request": {
+        "method": "GET",
+        "path": "/metrics",
+        "query": {}
+      },
+      "expected_status": 200,
+      "expected_metrics": [
+        "pve_collection_duration_seconds_count",
+        "pve_request_errors_total"
+      ]
+    },
+    {
+      "id": "unknown-module-400",
+      "description": "Requesting an unconfigured module on /pve returns HTTP 400",
+      "request": {
+        "method": "GET",
+        "path": "/pve",
+        "query": {
+          "module": "nonexistent",
+          "target": "127.0.0.1:{{MOCK_PORT}}"
+        }
+      },
+      "expected_status": 400,
+      "expected_substrings": ["nonexistent"]
+    }
+  ]
+}
