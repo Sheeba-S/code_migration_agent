@@ -1,0 +1,30 @@
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*credentials*.json
+*secret*
+
+# Virtual environments & Python caches
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# IDE & Editor
+.vscode/
+.idea/
+
+# Cloned repositories, generated output, and databases
+workspace/
+workspaces/
+output/
+*.db
+*.sqlite
+*.sqlite3
